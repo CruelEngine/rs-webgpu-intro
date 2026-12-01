@@ -1,5 +1,6 @@
 use std::print;
 
+use wgpu::{RequestAdapterOptions, wgc::device::queue};
 use winit::{application::ApplicationHandler, event_loop::EventLoop, window::Window};
 
 struct App {
@@ -24,6 +25,13 @@ impl ApplicationHandler for App {
 
 fn main() {
     println!("Hello, world!");
+    let wgpu = wgpu::Instance::default();
+    let instance = wgpu.request_adapter(&RequestAdapterOptions::default());
+    let adapter = pollster::block_on(instance).unwrap();
+    let desc = wgpu::DeviceDescriptor::default();
+    let (device, _) = pollster::block_on(adapter.request_device(&desc)).unwrap();
+    let limits = device.limits();
+    println!("{:?}", limits.max_texture_array_layers);
     let mut app = App { window: None };
     let event_loop: EventLoop<()> = EventLoop::new().unwrap();
     event_loop
